@@ -1,0 +1,14 @@
+  dex:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          JAR=$(ls $ANDROID_HOME/platforms/*/android.jar | sort -V | tail -1)
+          D8=$(ls $ANDROID_HOME/build-tools/*/d8 | sort -V | tail -1)
+          mkdir -p out/classes
+          javac --release 8 -cp $JAR -d out/classes android/java/com/sickomenu/MicroGAuth.java
+          $D8 --min-api 21 --lib $JAR --output out out/classes/com/sickomenu/*.class
+      - uses: actions/upload-artifact@v4
+        with:
+          name: microg-dex
+          path: out/classes.dex
